@@ -123,6 +123,72 @@ if(app==="chat"){const log=document.querySelector("#chatlog");log.scrollTop=log.
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function sendMessage(text){if(!text.trim()||busy)return;const msgs=getChat(active);msgs.push({role:"user",content:text.trim(),time:timeNow()});save();busy=true;render();try{const history=getChat(active).map(m=>({role:m.role==="user"?"user":"assistant",content:m.content}));const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({characterId:active,history})});const data=await r.json();if(!r.ok)throw new Error(data.error||"Ошибка сервера");getChat(active).push({role:"assistant",content:data.reply,time:timeNow()});save()}catch(e){getChat(active).push({role:"assistant",content:"[Ошибка подключения] "+e.message,time:timeNow()});save()}finally{busy=false;render()}}
+async function sendGroupMessage(text){
+  if(!text.trim()||busy)return;
+
+  const group=groups.find(g=>g.id===activeGroup);
+  if(!group)return;
+
+  const chatId="group:"+activeGroup;
+  if(!store[chatId])store[chatId]=[];
+
+  const msgs=store[chatId];
+
+  msgs.push({
+    role:"user",
+    content:text.trim(),
+    time:timeNow()
+  });
+
+  save();
+  busy=true;
+  render();
+
+  try{
+    const participants=group.members.filter(id=>id!=="tenten");
+    const characterId=participants[
+      Math.floor(Math.random()*participants.length)
+    ];
+
+    const character=characters.find(c=>c.id===characterId);
+
+    const history=msgs.map(m=>({
+      role:m.role,
+      content:m.content
+    }));
+
+    const r=await fetch("/api/chat",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({characterId,history})
+    });
+
+    const data=await r.json();
+
+    if(!r.ok)throw new Error(data.error||"Ошибка сервера");
+
+    msgs.push({
+      role:"assistant",
+      sender:character.name,
+      content:data.reply,
+      time:timeNow()
+    });
+
+    save();
+
+  }catch(e){
+    msgs.push({
+      role:"assistant",
+      sender:"Система",
+      content:"Не удалось отправить сообщение: "+e.message,
+      time:timeNow()
+    });
+    save();
+  }finally{
+    busy=false;
+    render();
+  }
+}                                                                                                                                                                                                                                                                                                              
 screen.addEventListener("click",e=>{
   const goBtn=e.target.closest("[data-go]");
   if(goBtn){
@@ -153,7 +219,19 @@ screen.addEventListener("click",e=>{
     }
   }
 });
-screen.addEventListener("submit",e=>{if(e.target.id==="sendForm"){e.preventDefault();const input=document.querySelector("#message");sendMessage(input.value)}});
+screen.addEventListener("submit",e=>{
+  if(e.target.id==="sendForm"){
+    e.preventDefault();
+    const input=document.querySelector("#message");
+    sendMessage(input.value);
+  }
+
+  if(e.target.id==="groupSendForm"){
+    e.preventDefault();
+    const input=document.querySelector("#groupMessage");
+    sendGroupMessage(input.value);
+  }
+});
 screen.addEventListener("input",e=>{if(e.target.id==="notes")localStorage.setItem("pautinaNotes",e.target.value)});
 document.querySelectorAll(".dock button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.app)));
 render();
