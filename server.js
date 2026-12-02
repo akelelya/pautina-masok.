@@ -16,6 +16,10 @@ const __dirname = path.dirname(__filename);
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
+
 const characters = {
   neji: "Неджи Хьюга из Naruto",
   tenten: "Тен-Тен из Naruto",
