@@ -80,6 +80,8 @@ const characterInstructions = {
 Отвечай на русском языке.
 `
 
+};
+
 const characters = {
   neji: "Неджи Хьюга из Naruto",
   tenten: "Тен-Тен из Naruto",
