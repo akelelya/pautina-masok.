@@ -41,8 +41,42 @@ function home(){return `<div class="eyebrow">TOKYO · 23:17 · ПОНЕДЕЛЬ�
 <button class="app" data-go="notes"><div class="appicon">▤</div>Заметки</button>
 <button class="app" data-go="gallery"><div class="appicon">▧</div>Галерея</button>
 <button class="app" data-go="settings"><div class="appicon">⚙</div>Настройки</button></div>
-<div class="eyebrow">ПОСЛЕДНИЙ ДИАЛОГ</div><button class="chatlist" data-chat="neji"><div class="avatar">Н</div><div class="meta"><strong>Неджи Хьюга</strong><small>${escapeHtml((getChat("neji").at(-1)?.content||"Нет сообщений").slice(0,55))}</small></div><small>21:23</small></button>`}
-function list(){return `<div class="row"><button class="back" data-go="home">‹</button><div class="grow"><h2>Telegram</h2><small class="muted">Личные сообщения</small></div>⌕</div><div class="notice">Выбери собеседника. Каждый персонаж отвечает самостоятельно с помощью ИИ.</div>${characters.map(c=>`<button class="chatlist" data-chat="${c.id}"><div class="avatar">${c.initial}</div><div class="meta"><strong>${c.name}</strong><small>${c.desc}</small></div><span>›</span></button>`).join("")}`}
+<div class="eyebrow">ПОСЛЕДНИЙ ДИАЛОГ</div><button class="chatlist" data-chat="neji"><div class="avatar">Н</div><div class="meta"><strong>Неджи Хьюга</strong><small>${escapeHtml((getChat("neji").at(-1)?.content||"Нет сообщений").slice(0,55))}</small></div><small>21:23</small></button>`}function list(){return `
+function list(){return `
+<div class="row">
+<button class="back" data-go="home">‹</button>
+<div class="grow">
+<h2>Telegram</h2>
+<small class="muted">Сообщения и группы</small>
+</div>⌕
+</div>
+
+<div class="eyebrow">ГРУППОВЫЕ ЧАТЫ</div>
+
+${groups.map(g=>`
+<button class="chatlist" data-group="${g.id}">
+<div class="avatar">${g.initial}</div>
+<div class="meta">
+<strong>${g.name}</strong>
+<small>${g.desc}</small>
+</div>
+<span>›</span>
+</button>
+`).join("")}
+
+<div class="eyebrow">ЛИЧНЫЕ СООБЩЕНИЯ</div>
+
+${characters.map(c=>`
+<button class="chatlist" data-chat="${c.id}">
+<div class="avatar">${c.initial}</div>
+<div class="meta">
+<strong>${c.name}</strong>
+<small>${c.desc}</small>
+</div>
+<span>›</span>
+</button>
+`).join("")}
+`}
 function chat(){const c=characters.find(x=>x.id===active);const msgs=getChat(active);return `<div class="chat-head"><button class="back" data-go="telegram">‹</button><div class="avatar">${c.initial}</div><div class="grow"><strong>${c.name}</strong><div class="sub">был(а) недавно</div></div><span>⋮</span></div><div class="notice">История сохраняется на этом устройстве. Персонаж учитывает предыдущие сообщения.</div><div class="chatlog" id="chatlog">${msgs.map(m=>`<div class="bubble ${m.role==="user"?"me":""}">${escapeHtml(m.content)}<div class="time">${m.time||""}</div></div>`).join("")}</div>${busy?'<div class="typing" id="typing">печатает…</div>':""}<div id="chatError"></div><form class="composer" id="sendForm"><input id="message" autocomplete="off" placeholder="Сообщение…" ${busy?"disabled":""}><button class="send" ${busy?"disabled":""}>➤</button></form>`}
 function instagram(){return `<div class="row"><button class="back" data-go="home">‹</button><h2>Instagram</h2></div><div class="row" style="justify-content:space-around;margin:16px 0"><div class="avatar">ТТ</div><div><b>tenten.fighter</b><div class="sub">Тен-Тен · дзюдо · Токио</div></div><div><b>48</b><div class="sub">публикаций</div></div></div><div class="post"><div class="fakephoto">🌃</div><div class="pad"><b>karin.uzumaki</b><p>Иногда хочется просто исчезнуть из этого города.</p><small class="muted">18 комментариев · 2 часа назад</small></div></div><div class="post"><div class="fakephoto">✦</div><div class="pad"><b>ino.yamanaka</b><p>Наконец-то увидела работы Сая Акаши. До сих пор не верю!</p><small class="muted">Открытие выставки · вчера</small></div></div>`}
 function render(){document.querySelectorAll(".dock button").forEach(b=>b.classList.toggle("active",b.dataset.app===app));screen.innerHTML=app==="home"?home():app==="telegram"?list():app==="chat"?chat():app==="instagram"?instagram():app==="contacts"?`<button class="back" data-go="home">‹ Назад</button><h2>Контакты</h2>${characters.map(c=>`<button class="chatlist" data-chat="${c.id}"><div class="avatar">${c.initial}</div><div class="meta"><strong>${c.name}</strong><small>${c.desc}</small></div></button>`).join("")}`:app==="notes"?`<button class="back" data-go="home">‹ Назад</button><h2>Заметки</h2><textarea id="notes" class="field" rows="9" placeholder="Личные записи…">${escapeHtml(localStorage.getItem("pautinaNotes")||"")}</textarea><p class="muted">Сохраняется автоматически.</p>`:app==="gallery"?`<button class="back" data-go="home">‹ Назад</button><h2>Галерея</h2><div class="post"><div class="fakephoto">🌧️</div><div class="pad">Токио после дождя</div></div><div class="post"><div class="fakephoto">🥋</div><div class="pad">Тренировка</div></div>`:`<button class="back" data-go="home">‹ Назад</button><h2>Настройки</h2><div class="card">Тема: тёмная<br>Хранилище: локально в браузере</div><div class="card" id="apiStatus">Проверка подключения…</div><button class="primary" id="clearChats">Очистить историю чатов</button>`;
