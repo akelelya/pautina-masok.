@@ -41,7 +41,8 @@ function home(){return `<div class="eyebrow">TOKYO · 23:17 · ПОНЕДЕЛЬ�
 <button class="app" data-go="notes"><div class="appicon">▤</div>Заметки</button>
 <button class="app" data-go="gallery"><div class="appicon">▧</div>Галерея</button>
 <button class="app" data-go="settings"><div class="appicon">⚙</div>Настройки</button></div>
-<div class="eyebrow">ПОСЛЕДНИЙ ДИАЛОГ</div><button class="chatlist" data-chat="neji"><div class="avatar">Н</div><div class="meta"><strong>Неджи Хьюга</strong><small>${escapeHtml((getChat("neji").at(-1)?.content||"Нет сообщений").slice(0,55))}</small></div><small>21:23</small></button>`}function list(){return `
+<div class="eyebrow">ПОСЛЕДНИЙ ДИАЛОГ</div><button class="chatlist" data-chat="neji"><div class="avatar">Н</div><div class="meta"><strong>Неджи Хьюга</strong><small>${escapeHtml((getChat("neji").at(-1)?.content||"Нет сообщений").slice(0,55))}</small></div><small>21:23</small></button>`}
+function list(){return `
 <div class="row">
 <button class="back" data-go="home">‹</button>
 <div class="grow">
