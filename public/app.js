@@ -78,6 +78,44 @@ ${characters.map(c=>`
 `).join("")}
 `}
 function chat(){const c=characters.find(x=>x.id===active);const msgs=getChat(active);return `<div class="chat-head"><button class="back" data-go="telegram">‹</button><div class="avatar">${c.initial}</div><div class="grow"><strong>${c.name}</strong><div class="sub">был(а) недавно</div></div><span>⋮</span></div><div class="notice">История сохраняется на этом устройстве. Персонаж учитывает предыдущие сообщения.</div><div class="chatlog" id="chatlog">${msgs.map(m=>`<div class="bubble ${m.role==="user"?"me":""}">${escapeHtml(m.content)}<div class="time">${m.time||""}</div></div>`).join("")}</div>${busy?'<div class="typing" id="typing">печатает…</div>':""}<div id="chatError"></div><form class="composer" id="sendForm"><input id="message" autocomplete="off" placeholder="Сообщение…" ${busy?"disabled":""}><button class="send" ${busy?"disabled":""}>➤</button></form>`}
+function reality(){
+  const c=characters.find(x=>x.id===active);
+  const sceneId="reality:"+active;
+
+  if(!store[sceneId])store[sceneId]=[];
+
+  const msgs=store[sceneId];
+
+  return `
+    <div class="chat-head">
+      <button class="back" data-go="chat">‹</button>
+      <div class="avatar">${c.initial}</div>
+      <div class="grow">
+        <strong>${c.name}</strong>
+        <div class="sub">Реальность · рядом с тобой</div>
+      </div>
+    </div>
+
+    <div class="notice">
+      Вы находитесь в одном пространстве.
+    </div>
+
+    <div class="chatlog" id="realityLog">
+      ${msgs.length?msgs.map(m=>`
+        <div class="bubble ${m.role==="user"?"me":""}">
+          ${escapeHtml(m.content)}
+          <div class="time">${m.time||""}</div>
+        </div>
+      `).join(""):'<div class="empty">Сцена ещё не началась.</div>'}
+    </div>
+
+    <form class="composer" id="realityForm">
+      <input id="realityMessage" autocomplete="off"
+        placeholder="Что ты делаешь или говоришь?">
+      <button class="send">➤</button>
+    </form>
+  `;
+}
 function groupChat(){
   const group=groups.find(g=>g.id===activeGroup);
   const chatId="group:"+activeGroup;
