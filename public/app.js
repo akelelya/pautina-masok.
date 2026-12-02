@@ -125,42 +125,96 @@ function chat(){
     </form>
   `;
 }
-function reality(){
-  const c=characters.find(x=>x.id===active);
-  const sceneId="reality:"+active;
+function reality() {
+  if (!store[realitySceneId]) {
+    store[realitySceneId] = [];
+  }
 
-  if(!store[sceneId])store[sceneId]=[];
+  const history = store[realitySceneId];
 
-  const msgs=store[sceneId];
+  const participants = realityParticipants
+    .map(id => characters.find(c => c.id === id))
+    .filter(Boolean);
 
   return `
-    <div class="chat-head">
-      <button class="back" data-go="chat">‹</button>
-      <div class="avatar">${c.initial}</div>
-      <div class="grow">
-        <strong>${c.name}</strong>
-        <div class="sub">Реальность · рядом с тобой</div>
-      </div>
-    </div>
+    <div class="reality-screen">
 
-    <div class="notice">
-      Вы находитесь в одном пространстве.
-    </div>
+      <header class="reality-top">
+        <button class="reality-exit" data-go="home">
+          ‹ Телефон
+        </button>
 
-    <div class="chatlog" id="realityLog">
-      ${msgs.length?msgs.map(m=>`
-        <div class="bubble ${m.role==="user"?"me":""}">
-          ${escapeHtml(m.content)}
-          <div class="time">${m.time||""}</div>
+        <div class="reality-indicator">
+          <span></span> РЕАЛЬНОСТЬ
         </div>
-      `).join(""):'<div class="empty">Сцена ещё не началась.</div>'}
-    </div>
+      </header>
 
-    <form class="composer" id="realityForm">
-      <input id="realityMessage" autocomplete="off"
-        placeholder="Что ты делаешь или говоришь?">
-      <button class="send">➤</button>
-    </form>
+      <section class="reality-scene">
+        <div class="reality-scene-overlay"></div>
+
+        <div class="reality-location">
+          ${escapeHtml(realityLocation || "МЕСТО НЕ ОПРЕДЕЛЕНО")}
+        </div>
+
+        <div class="reality-scene-bottom">
+          <div class="reality-date">TOKYO · JAPAN</div>
+
+          <div class="reality-presence">
+            ${participants.map(c => `
+              <div class="reality-person">
+                <span>${escapeHtml(c.initial)}</span>
+                <small>${escapeHtml(c.name)}</small>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      </section>
+
+      <section class="reality-content">
+
+        <div class="reality-scene-label">
+          ТЕКУЩИЕ СОБЫТИЯ
+        </div>
+
+        <div class="reality-log" id="realityLog">
+          ${history.length ? history.map(m => `
+            <article class="reality-entry">
+              <div class="reality-speaker">
+                ${escapeHtml(m.sender || (m.role === "user" ? "ТЕН-ТЕН" : "СОБЫТИЯ"))}
+              </div>
+              <div class="reality-text">
+                ${escapeHtml(m.content)}
+              </div>
+            </article>
+          `).join("") : `
+            <div class="reality-empty">
+              <div class="reality-empty-symbol">✦</div>
+              <p>Мир продолжает жить.</p>
+              <small>События ещё не начались.</small>
+            </div>
+          `}
+        </div>
+
+        <div class="reality-input-area">
+          <div class="reality-input-label">ТВОИ ДЕЙСТВИЯ</div>
+
+          <form id="realityForm" class="reality-composer">
+            <textarea
+              id="realityMessage"
+              rows="2"
+              placeholder="Что ты делаешь, говоришь или куда направляешься?"
+            ></textarea>
+
+            <button type="submit" class="reality-send">➤</button>
+          </form>
+
+          <div class="reality-hint">
+            Ты находишься внутри происходящих событий.
+          </div>
+        </div>
+
+      </section>
+    </div>
   `;
 }
 function groupChat(){
@@ -211,59 +265,75 @@ if(app==="chat"||app==="reality"){
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function sendMessage(text){if(!text.trim()||busy)return;const msgs=getChat(active);msgs.push({role:"user",content:text.trim(),time:timeNow()});save();busy=true;render();try{const history=getChat(active).map(m=>({role:m.role==="user"?"user":"assistant",content:m.content}));const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({characterId:active,history})});const data=await r.json();if(!r.ok)throw new Error(data.error||"Ошибка сервера");getChat(active).push({role:"assistant",content:data.reply,time:timeNow()});save()}catch(e){getChat(active).push({role:"assistant",content:"[Ошибка подключения] "+e.message,time:timeNow()});save()}finally{busy=false;render()}}
-async function sendRealityMessage(text){
-  if(!text.trim()||busy)return;
+async function sendRealityMessage(text) {
+  if (!text.trim() || busy) return;
 
-  const sceneId="reality:"+active;
-  if(!store[sceneId])store[sceneId]=[];
+  if (!store[realitySceneId]) {
+    store[realitySceneId] = [];
+  }
 
-  const msgs=store[sceneId];
-  msgs.push({
-    role:"user",
-    content:text.trim(),
-    time:timeNow()
+  const history = store[realitySceneId];
+
+  history.push({
+    role: "user",
+    sender: "ТЕН-ТЕН",
+    content: text.trim(),
+    time: timeNow()
   });
 
   save();
-  busy=true;
+  busy = true;
   render();
 
-  try{
-    const history=msgs.map(m=>({
-      role:m.role==="user"?"user":"assistant",
-      content:m.content
+  try {
+    const characterId = realityParticipants[0] || "neji";
+
+    const messages = history.map(m => ({
+      role: m.role === "user" ? "user" : "assistant",
+      content: m.sender ? `${m.sender}: ${m.content}` : m.content
     }));
 
-    const r=await fetch("/api/chat",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        characterId:active,
-        history,
-        mode:"reality"
+    const r = await fetch("/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        characterId,
+        history: messages,
+        mode: "reality",
+        participants: realityParticipants,
+        location: realityLocation
       })
     });
 
-    const data=await r.json();
-    if(!r.ok)throw new Error(data.error||"Ошибка сервера");
+    const data = await r.json();
 
-    msgs.push({
-      role:"assistant",
-      content:data.reply,
-      time:timeNow()
+    if (!r.ok) {
+      throw new Error(data.error || "Ошибка сервера");
+    }
+
+    history.push({
+      role: "assistant",
+      sender: characters.find(c => c.id === characterId)?.name || "События",
+      content: data.reply,
+      time: timeNow()
     });
+
     save();
 
-  }catch(e){
-    msgs.push({
-      role:"assistant",
-      content:"[Ошибка подключения] "+e.message,
-      time:timeNow()
+  } catch (e) {
+    history.push({
+      role: "assistant",
+      sender: "Система",
+      content: "Не удалось продолжить сцену: " + e.message,
+      time: timeNow()
     });
+
     save();
 
-  }finally{
-    busy=false;
+  } finally {
+    busy = false;
     render();
   }
 }
@@ -380,17 +450,23 @@ screen.addEventListener("click",e=>{
     }
   }
 });
-screen.addEventListener("submit",e=>{
-  if(e.target.id==="sendForm"){
+screen.addEventListener("submit", e => {
+  if (e.target.id === "sendForm") {
     e.preventDefault();
-    const input=document.querySelector("#message");
+    const input = document.querySelector("#message");
     sendMessage(input.value);
   }
 
-  if(e.target.id==="groupSendForm"){
+  if (e.target.id === "groupSendForm") {
     e.preventDefault();
-    const input=document.querySelector("#groupMessage");
+    const input = document.querySelector("#groupMessage");
     sendGroupMessage(input.value);
+  }
+
+  if (e.target.id === "realityForm") {
+    e.preventDefault();
+    const input = document.querySelector("#realityMessage");
+    sendRealityMessage(input.value);
   }
 });
 screen.addEventListener("input",e=>{if(e.target.id==="notes")localStorage.setItem("pautinaNotes",e.target.value)});
