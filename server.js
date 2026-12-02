@@ -1,1 +1,103 @@
 
+import express from "express";
+import OpenAI from "openai";
+import dotenv from "dotenv";
+import path from "path";
+import { fileURLToPath } from "url";
+
+dotenv.config();
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+app.use(express.json({ limit: "1mb" }));
+app.use(express.static(path.join(__dirname, "public")));
+
+const characters = {
+  neji: "Неджи Хьюга из Naruto",
+  tenten: "Тен-Тен из Naruto",
+  naruto: "Наруто Узумаки из Naruto",
+  hinata: "Хината Хьюга из Naruto",
+  sasuke: "Саске Учиха из Naruto",
+  sakura: "Сакура Харуно из Naruto",
+  shikamaru: "Шикамару Нара из Naruto",
+  temari: "Темари Но Собаку из Naruto",
+  sai: "Сай из Naruto",
+  ino: "Ино Яманака из Naruto",
+  gaara: "Гаара из Naruto",
+  matsuri: "Мацури из Naruto",
+  kankuro: "Канкуро из Naruto",
+  "kanсuro": "Канкуро из Naruto",
+  sara: "Сара Сутакана, оригинальный персонаж",
+  suigetsu: "Суйгецу Хозуки из Naruto",
+  karin: "Карин из Naruto"
+};
+
+app.get("/api/status", (req, res) => {
+  res.json({ status: "ok" });
+});
+
+app.post("/api/chat", async (req, res) => {
+  try {
+    if (!process.env.OPENAI_API_KEY) {
+      return res.status(500).json({
+        error: "API-ключ OpenAI не настроен в Render."
+      });
+    }
+
+    const { characterId, history = [] } = req.body;
+
+    const character =
+      characters[characterId] || characterId || "Персонаж";
+
+    const client = new OpenAI({
+      apiKey: process.env.OPENAI_API_KEY
+    });
+
+    const messages = history
+      .filter(item =>
+        ["user", "assistant"].includes(item.role) &&
+        typeof item.content === "string"
+      )
+      .slice(-32)
+      .map(item => ({
+        role: item.role,
+        content: item.content
+      }));
+
+    const response = await client.responses.create({
+      model: process.env.OPENAI_MODEL || "gpt-5.5",
+      instructions:
+        `Ты играешь роль персонажа: ${character}.
+        События происходят в современном Токио, в мире мафиозных кланов.
+        Сохраняй характер, манеру речи и отношения персонажа.
+        Не управляй действиями и мыслями пользователя.
+        Отвечай на русском языке.
+        Не выходи из роли и поддерживай естественный диалог.`,
+      input: messages
+    });
+
+    const reply = response.output_text || "Персонаж пока не отвечает.";
+
+    res.json({
+      reply,
+      message: reply
+    });
+
+  } catch (error) {
+    console.error("Chat error:", error);
+
+    res.status(500).json({
+      error: "Не удалось получить ответ от ИИ.",
+      details: error.message
+    });
+  }
+});
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Server is running on port ${PORT}`);
+});
+
