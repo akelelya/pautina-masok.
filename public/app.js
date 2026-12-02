@@ -15,6 +15,18 @@ const characters=[
 {id:"matsuri",name:"Мацури",desc:"Знакомая · Токио",initial:"М"}
 ];
 let app="home",active="neji",busy=false;
+
+const groups = [
+  {
+    id: "girls",
+    name: "Девочки без секретов",
+    members: ["tenten", "sara", "hinata", "karin", "sakura", "ino", "temari", "matsuri"],
+    initial: "Д",
+    desc: "8 участниц"
+  }
+];
+
+let activeGroup = null;
 const store=JSON.parse(localStorage.getItem("pautinaChats")||"{}");
 const screen=document.querySelector("#screen");
 function save(){localStorage.setItem("pautinaChats",JSON.stringify(store))}
