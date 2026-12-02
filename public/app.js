@@ -201,6 +201,62 @@ if(app==="chat"||app==="reality"){
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function sendMessage(text){if(!text.trim()||busy)return;const msgs=getChat(active);msgs.push({role:"user",content:text.trim(),time:timeNow()});save();busy=true;render();try{const history=getChat(active).map(m=>({role:m.role==="user"?"user":"assistant",content:m.content}));const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({characterId:active,history})});const data=await r.json();if(!r.ok)throw new Error(data.error||"Ошибка сервера");getChat(active).push({role:"assistant",content:data.reply,time:timeNow()});save()}catch(e){getChat(active).push({role:"assistant",content:"[Ошибка подключения] "+e.message,time:timeNow()});save()}finally{busy=false;render()}}
+async function sendRealityMessage(text){
+  if(!text.trim()||busy)return;
+
+  const sceneId="reality:"+active;
+  if(!store[sceneId])store[sceneId]=[];
+
+  const msgs=store[sceneId];
+  msgs.push({
+    role:"user",
+    content:text.trim(),
+    time:timeNow()
+  });
+
+  save();
+  busy=true;
+  render();
+
+  try{
+    const history=msgs.map(m=>({
+      role:m.role==="user"?"user":"assistant",
+      content:m.content
+    }));
+
+    const r=await fetch("/api/chat",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        characterId:active,
+        history,
+        mode:"reality"
+      })
+    });
+
+    const data=await r.json();
+    if(!r.ok)throw new Error(data.error||"Ошибка сервера");
+
+    msgs.push({
+      role:"assistant",
+      content:data.reply,
+      time:timeNow()
+    });
+    save();
+
+  }catch(e){
+    msgs.push({
+      role:"assistant",
+      content:"[Ошибка подключения] "+e.message,
+      time:timeNow()
+    });
+    save();
+
+  }finally{
+    busy=false;
+    render();
+  }
+}
 async function requestGroupReply(){
   const group=groups.find(g=>g.id===activeGroup);
   if(!group)return;
