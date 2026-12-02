@@ -14,7 +14,16 @@ const characters=[
 {id:"sara",name:"Сара Сутакана",desc:"Знакомая · Токио",initial:"С"},
 {id:"matsuri",name:"Мацури",desc:"Знакомая · Токио",initial:"М"}
 ];
-let app="home",active="neji",busy=false;
+let app = "home";
+let active = "neji";
+let busy = false;
+
+// Состояние открытой реальности
+let realityParticipants = ["neji"];
+let realityLocation = null;
+let realitySceneId = "reality:world";
+let realityHistory = [];
+let realityInitialized = false;
 
 const groups = [
   {
