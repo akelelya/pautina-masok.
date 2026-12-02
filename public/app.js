@@ -11,6 +11,7 @@ const characters=[
 {id:"sasuke",name:"Саске Учиха",desc:"Бизнес-факультет · клан Учиха",initial:"У"},
 {id:"naruto",name:"Наруто Узумаки",desc:"Бизнес-факультет · клан Узумаки",initial:"Н"},
 {id:"sai",name:"Сай Акаши",desc:"Дизайнер · продюсер",initial:"С"}
+{id:"sara",name:"Сара Сутакана",desc:"Знакомая · Токио",initial:"С"}
 ];
 let app="home",active="neji",busy=false;
 const store=JSON.parse(localStorage.getItem("pautinaChats")||"{}");
