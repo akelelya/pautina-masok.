@@ -77,7 +77,45 @@ ${characters.map(c=>`
 </button>
 `).join("")}
 `}
-function chat(){const c=characters.find(x=>x.id===active);const msgs=getChat(active);return `<div class="chat-head"><button class="back" data-go="telegram">‹</button><div class="avatar">${c.initial}</div><div class="grow"><strong>${c.name}</strong><div class="sub">был(а) недавно</div></div><span>⋮</span></div><div class="notice">История сохраняется на этом устройстве. Персонаж учитывает предыдущие сообщения.</div><div class="chatlog" id="chatlog">${msgs.map(m=>`<div class="bubble ${m.role==="user"?"me":""}">${escapeHtml(m.content)}<div class="time">${m.time||""}</div></div>`).join("")}</div>${busy?'<div class="typing" id="typing">печатает…</div>':""}<div id="chatError"></div><form class="composer" id="sendForm"><input id="message" autocomplete="off" placeholder="Сообщение…" ${busy?"disabled":""}><button class="send" ${busy?"disabled":""}>➤</button></form>`}
+function chat(){
+  const c=characters.find(x=>x.id===active);
+  const msgs=getChat(active);
+
+  return `
+    <div class="chat-head">
+      <button class="back" data-go="telegram">‹</button>
+      <div class="avatar">${c.initial}</div>
+      <div class="grow">
+        <strong>${c.name}</strong>
+        <div class="sub">был(а) недавно</div>
+      </div>
+    </div>
+
+    <button class="primary" data-go="reality" style="width:100%;margin-bottom:12px">
+      Перейти в реальность
+    </button>
+
+    <div class="notice">
+      История сохраняется на этом устройстве.
+    </div>
+
+    <div class="chatlog" id="chatlog">
+      ${msgs.map(m=>`
+        <div class="bubble ${m.role==="user"?"me":""}">
+          ${escapeHtml(m.content)}
+          <div class="time">${m.time||""}</div>
+        </div>
+      `).join("")}
+    </div>
+
+    <div id="chatError"></div>
+
+    <form class="composer" id="sendForm">
+      <input id="message" autocomplete="off" placeholder="Сообщение…">
+      <button class="send">➤</button>
+    </form>
+  `;
+}
 function reality(){
   const c=characters.find(x=>x.id===active);
   const sceneId="reality:"+active;
