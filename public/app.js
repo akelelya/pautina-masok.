@@ -10,8 +10,8 @@ const characters=[
 {id:"suigetsu",name:"Суйгецу Ходзуки",desc:"Бизнес-факультет",initial:"С"},
 {id:"sasuke",name:"Саске Учиха",desc:"Бизнес-факультет · клан Учиха",initial:"У"},
 {id:"naruto",name:"Наруто Узумаки",desc:"Бизнес-факультет · клан Узумаки",initial:"Н"},
-{id:"sai",name:"Сай Акаши",desc:"Дизайнер · продюсер",initial:"С"}
-{id:"sara",name:"Сара Сутакана",desc:"Знакомая · Токио",initial:"С"}
+{id:"sai",name:"Сай Акаши",desc:"Дизайнер · продюсер",initial:"С"},
+{id:"sara",name:"Сара Сутакана",desc:"Знакомая · Токио",initial:"С"},
 {id:"matsuri",name:"Мацури",desc:"Знакомая · Токио",initial:"М"}
 ];
 let app="home",active="neji",busy=false;
@@ -42,7 +42,6 @@ function home(){return `<div class="eyebrow">TOKYO · 23:17 · ПОНЕДЕЛЬ�
 <button class="app" data-go="gallery"><div class="appicon">▧</div>Галерея</button>
 <button class="app" data-go="settings"><div class="appicon">⚙</div>Настройки</button></div>
 <div class="eyebrow">ПОСЛЕДНИЙ ДИАЛОГ</div><button class="chatlist" data-chat="neji"><div class="avatar">Н</div><div class="meta"><strong>Неджи Хьюга</strong><small>${escapeHtml((getChat("neji").at(-1)?.content||"Нет сообщений").slice(0,55))}</small></div><small>21:23</small></button>`}function list(){return `
-function list(){return `
 <div class="row">
 <button class="back" data-go="home">‹</button>
 <div class="grow">
