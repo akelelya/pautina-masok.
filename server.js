@@ -120,8 +120,9 @@ app.post("/api/chat", async (req, res) => {
       characters[characterId] || characterId || "Персонаж";
 
     const client = new OpenAI({
-      apiKey: process.env.OPENAI_API_KEY
-    });
+  apiKey: process.env.OPENAI_API_KEY,
+  baseURL: "https://api.rout.my/v1"
+});
 
     const messages = history
       .filter(item =>
