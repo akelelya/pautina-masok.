@@ -254,3 +254,6 @@ document.querySelectorAll(".dock button").forEach(b=>b.addEventListener("click",
 render();
 fetch("/api/status").then(r=>r.json()).then(s=>{const el=document.querySelector("#apiStatus");if(el)el.textContent=s.configured?`ИИ подключён · модель ${s.model}`:"ИИ пока не подключён. Добавь API-ключ в .env на сервере."}).catch(()=>{});
 setInterval(()=>{const d=new Date();document.querySelector("#clock").textContent=d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})},15000);
+setInterval(()=>{
+  if(app==="group"&&!busy)spontaneousGroupMessage();
+},90000);
