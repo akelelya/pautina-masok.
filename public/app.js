@@ -1,1 +1,45 @@
-
+const characters=[
+{id:"neji",name:"Неджи Хьюга",desc:"Жених · клан Хьюга",initial:"Н"},
+{id:"karin",name:"Карин Узумаки",desc:"Подруга · университет",initial:"К"},
+{id:"hinata",name:"Хината Хьюга",desc:"Подруга · актриса",initial:"Х"},
+{id:"sakura",name:"Сакура Харуно",desc:"Медицинский факультет",initial:"С"},
+{id:"ino",name:"Ино Яманака",desc:"Дизайн одежды",initial:"И"},
+{id:"temari",name:"Темари Но Собаку",desc:"Преподаватель · клан Но Собаку",initial:"Т"},
+{id:"gaara",name:"Гаара Но Собаку",desc:"Наследник южной части",initial:"Г"},
+{id:"kanсuro",name:"Канкуро Но Собаку",desc:"Продюсер · клан Но Собаку",initial:"К"},
+{id:"suigetsu",name:"Суйгецу Ходзуки",desc:"Бизнес-факультет",initial:"С"},
+{id:"sasuke",name:"Саске Учиха",desc:"Бизнес-факультет · клан Учиха",initial:"У"},
+{id:"naruto",name:"Наруто Узумаки",desc:"Бизнес-факультет · клан Узумаки",initial:"Н"},
+{id:"sai",name:"Сай Акаши",desc:"Дизайнер · продюсер",initial:"С"}
+];
+let app="home",active="neji",busy=false;
+const store=JSON.parse(localStorage.getItem("pautinaChats")||"{}");
+const screen=document.querySelector("#screen");
+function save(){localStorage.setItem("pautinaChats",JSON.stringify(store))}
+function getChat(id){if(!store[id])store[id]=[{role:"assistant",content:"Ты где, Тен-Тен?",time:"21:14"}];return store[id]}
+function timeNow(){return new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})}
+function toast(s){const t=document.querySelector("#toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
+function go(a){app=a;render()}
+function home(){return `<div class="eyebrow">TOKYO · 23:17 · ПОНЕДЕЛЬНИК</div><h1>Паутина масок</h1><p class="muted">Личное устройство · Тен-Тен</p><div class="notice">У тебя есть непрочитанные сообщения. Некоторые люди не любят ждать.</div><div class="apps">
+<button class="app" data-go="telegram"><div class="appicon">➤</div>Telegram</button>
+<button class="app" data-go="instagram"><div class="appicon">◎</div>Instagram</button>
+<button class="app" data-go="contacts"><div class="appicon">♙</div>Контакты</button>
+<button class="app" data-go="notes"><div class="appicon">▤</div>Заметки</button>
+<button class="app" data-go="gallery"><div class="appicon">▧</div>Галерея</button>
+<button class="app" data-go="settings"><div class="appicon">⚙</div>Настройки</button></div>
+<div class="eyebrow">ПОСЛЕДНИЙ ДИАЛОГ</div><button class="chatlist" data-chat="neji"><div class="avatar">Н</div><div class="meta"><strong>Неджи Хьюга</strong><small>${escapeHtml((getChat("neji").at(-1)?.content||"Нет сообщений").slice(0,55))}</small></div><small>21:23</small></button>`}
+function list(){return `<div class="row"><button class="back" data-go="home">‹</button><div class="grow"><h2>Telegram</h2><small class="muted">Личные сообщения</small></div>⌕</div><div class="notice">Выбери собеседника. Каждый персонаж отвечает самостоятельно с помощью ИИ.</div>${characters.map(c=>`<button class="chatlist" data-chat="${c.id}"><div class="avatar">${c.initial}</div><div class="meta"><strong>${c.name}</strong><small>${c.desc}</small></div><span>›</span></button>`).join("")}`}
+function chat(){const c=characters.find(x=>x.id===active);const msgs=getChat(active);return `<div class="chat-head"><button class="back" data-go="telegram">‹</button><div class="avatar">${c.initial}</div><div class="grow"><strong>${c.name}</strong><div class="sub">был(а) недавно</div></div><span>⋮</span></div><div class="notice">История сохраняется на этом устройстве. Персонаж учитывает предыдущие сообщения.</div><div class="chatlog" id="chatlog">${msgs.map(m=>`<div class="bubble ${m.role==="user"?"me":""}">${escapeHtml(m.content)}<div class="time">${m.time||""}</div></div>`).join("")}</div>${busy?'<div class="typing" id="typing">печатает…</div>':""}<div id="chatError"></div><form class="composer" id="sendForm"><input id="message" autocomplete="off" placeholder="Сообщение…" ${busy?"disabled":""}><button class="send" ${busy?"disabled":""}>➤</button></form>`}
+function instagram(){return `<div class="row"><button class="back" data-go="home">‹</button><h2>Instagram</h2></div><div class="row" style="justify-content:space-around;margin:16px 0"><div class="avatar">ТТ</div><div><b>tenten.fighter</b><div class="sub">Тен-Тен · дзюдо · Токио</div></div><div><b>48</b><div class="sub">публикаций</div></div></div><div class="post"><div class="fakephoto">🌃</div><div class="pad"><b>karin.uzumaki</b><p>Иногда хочется просто исчезнуть из этого города.</p><small class="muted">18 комментариев · 2 часа назад</small></div></div><div class="post"><div class="fakephoto">✦</div><div class="pad"><b>ino.yamanaka</b><p>Наконец-то увидела работы Сая Акаши. До сих пор не верю!</p><small class="muted">Открытие выставки · вчера</small></div></div>`}
+function render(){document.querySelectorAll(".dock button").forEach(b=>b.classList.toggle("active",b.dataset.app===app));screen.innerHTML=app==="home"?home():app==="telegram"?list():app==="chat"?chat():app==="instagram"?instagram():app==="contacts"?`<button class="back" data-go="home">‹ Назад</button><h2>Контакты</h2>${characters.map(c=>`<button class="chatlist" data-chat="${c.id}"><div class="avatar">${c.initial}</div><div class="meta"><strong>${c.name}</strong><small>${c.desc}</small></div></button>`).join("")}`:app==="notes"?`<button class="back" data-go="home">‹ Назад</button><h2>Заметки</h2><textarea id="notes" class="field" rows="9" placeholder="Личные записи…">${escapeHtml(localStorage.getItem("pautinaNotes")||"")}</textarea><p class="muted">Сохраняется автоматически.</p>`:app==="gallery"?`<button class="back" data-go="home">‹ Назад</button><h2>Галерея</h2><div class="post"><div class="fakephoto">🌧️</div><div class="pad">Токио после дождя</div></div><div class="post"><div class="fakephoto">🥋</div><div class="pad">Тренировка</div></div>`:`<button class="back" data-go="home">‹ Назад</button><h2>Настройки</h2><div class="card">Тема: тёмная<br>Хранилище: локально в браузере</div><div class="card" id="apiStatus">Проверка подключения…</div><button class="primary" id="clearChats">Очистить историю чатов</button>`;
+if(app==="chat"){const log=document.querySelector("#chatlog");log.scrollTop=log.scrollHeight}
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function sendMessage(text){if(!text.trim()||busy)return;const msgs=getChat(active);msgs.push({role:"user",content:text.trim(),time:timeNow()});save();busy=true;render();try{const history=getChat(active).map(m=>({role:m.role==="user"?"user":"assistant",content:m.content}));const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({characterId:active,history})});const data=await r.json();if(!r.ok)throw new Error(data.error||"Ошибка сервера");getChat(active).push({role:"assistant",content:data.reply,time:timeNow()});save()}catch(e){getChat(active).push({role:"assistant",content:"[Ошибка подключения] "+e.message,time:timeNow()});save()}finally{busy=false;render()}}
+screen.addEventListener("click",e=>{const goBtn=e.target.closest("[data-go]");if(goBtn){go(goBtn.dataset.go);return}const chatBtn=e.target.closest("[data-chat]");if(chatBtn){active=chatBtn.dataset.chat;go("chat");return}if(e.target.id==="clearChats"){if(confirm("Удалить все переписки?")){localStorage.removeItem("pautinaChats");location.reload()}}});
+screen.addEventListener("submit",e=>{if(e.target.id==="sendForm"){e.preventDefault();const input=document.querySelector("#message");sendMessage(input.value)}});
+screen.addEventListener("input",e=>{if(e.target.id==="notes")localStorage.setItem("pautinaNotes",e.target.value)});
+document.querySelectorAll(".dock button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.app)));
+render();
+fetch("/api/status").then(r=>r.json()).then(s=>{const el=document.querySelector("#apiStatus");if(el)el.textContent=s.configured?`ИИ подключён · модель ${s.model}`:"ИИ пока не подключён. Добавь API-ключ в .env на сервере."}).catch(()=>{});
+setInterval(()=>{const d=new Date();document.querySelector("#clock").textContent=d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})},15000);
