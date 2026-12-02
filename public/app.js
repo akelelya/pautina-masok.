@@ -84,7 +84,36 @@ if(app==="chat"){const log=document.querySelector("#chatlog");log.scrollTop=log.
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function sendMessage(text){if(!text.trim()||busy)return;const msgs=getChat(active);msgs.push({role:"user",content:text.trim(),time:timeNow()});save();busy=true;render();try{const history=getChat(active).map(m=>({role:m.role==="user"?"user":"assistant",content:m.content}));const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({characterId:active,history})});const data=await r.json();if(!r.ok)throw new Error(data.error||"Ошибка сервера");getChat(active).push({role:"assistant",content:data.reply,time:timeNow()});save()}catch(e){getChat(active).push({role:"assistant",content:"[Ошибка подключения] "+e.message,time:timeNow()});save()}finally{busy=false;render()}}
-screen.addEventListener("click",e=>{const goBtn=e.target.closest("[data-go]");if(goBtn){go(goBtn.dataset.go);return}const chatBtn=e.target.closest("[data-chat]");if(chatBtn){active=chatBtn.dataset.chat;go("chat");return}if(e.target.id==="clearChats"){if(confirm("Удалить все переписки?")){localStorage.removeItem("pautinaChats");location.reload()}}});
+screen.addEventListener("click",e=>{
+  const goBtn=e.target.closest("[data-go]");
+  if(goBtn){
+    activeGroup=null;
+    go(goBtn.dataset.go);
+    return;
+  }
+
+  const groupBtn=e.target.closest("[data-group]");
+  if(groupBtn){
+    activeGroup=groupBtn.dataset.group;
+    go("group");
+    return;
+  }
+
+  const chatBtn=e.target.closest("[data-chat]");
+  if(chatBtn){
+    activeGroup=null;
+    active=chatBtn.dataset.chat;
+    go("chat");
+    return;
+  }
+
+  if(e.target.id==="clearChats"){
+    if(confirm("Удалить все переписки?")){
+      localStorage.removeItem("pautinaChats");
+      location.reload();
+    }
+  }
+});
 screen.addEventListener("submit",e=>{if(e.target.id==="sendForm"){e.preventDefault();const input=document.querySelector("#message");sendMessage(input.value)}});
 screen.addEventListener("input",e=>{if(e.target.id==="notes")localStorage.setItem("pautinaNotes",e.target.value)});
 document.querySelectorAll(".dock button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.app)));
