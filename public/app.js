@@ -6,7 +6,7 @@ const characters=[
 {id:"ino",name:"Ино Яманака",desc:"Дизайн одежды",initial:"И"},
 {id:"temari",name:"Темари Но Собаку",desc:"Преподаватель · клан Но Собаку",initial:"Т"},
 {id:"gaara",name:"Гаара Но Собаку",desc:"Наследник южной части",initial:"Г"},
-{id:"kanсuro",name:"Канкуро Но Собаку",desc:"Продюсер · клан Но Собаку",initial:"К"},
+{id:"kankuro",name:"Канкуро Но Собаку",desc:"Продюсер · клан Но Собаку",initial:"К"},
 {id:"suigetsu",name:"Суйгецу Ходзуки",desc:"Бизнес-факультет",initial:"С"},
 {id:"sasuke",name:"Саске Учиха",desc:"Бизнес-факультет · клан Учиха",initial:"У"},
 {id:"naruto",name:"Наруто Узумаки",desc:"Бизнес-факультет · клан Узумаки",initial:"Н"},
