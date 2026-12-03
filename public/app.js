@@ -17,6 +17,7 @@ const characters=[
 let app = "home";
 let active = "neji";
 let busy = false;
+let editingRealityIndex = null;
 
 // Состояние открытой реальности
 let realityParticipants = ["neji"];
@@ -177,7 +178,7 @@ function reality() {
         </div>
 
         <div class="reality-log" id="realityLog">
-          ${history.length ? history.map(m => `
+          ${history.length ? history.map((m, index) => `
             <article class="reality-entry">
               <div class="reality-speaker">
                 ${escapeHtml(m.sender || (m.role === "user" ? "ТЕН-ТЕН" : "СОБЫТИЯ"))}
@@ -185,7 +186,11 @@ function reality() {
               <div class="reality-text">
                 ${escapeHtml(m.content)}
               </div>
-            </article>
+            ${m.role === "user" ? `
+  <button class="reality-edit" data-edit-reality="${index}">
+    Изменить
+  </button>
+` : ""}
           `).join("") : `
             <div class="reality-empty">
               <div class="reality-empty-symbol">✦</div>
