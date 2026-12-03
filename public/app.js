@@ -342,6 +342,81 @@ async function sendRealityMessage(text) {
     render();
   }
 }
+async function editRealityMessage(text) {
+  if (!text.trim() || busy || editingRealityIndex === null) return;
+
+  const history = store[realitySceneId];
+  const index = editingRealityIndex;
+
+  if (!history || !history[index] || history[index].role !== "user") return;
+
+  history.splice(index);
+
+  history.push({
+    role: "user",
+    sender: "ТЕН-ТЕН",
+    content: text.trim(),
+    time: timeNow()
+  });
+
+  editingRealityIndex = null;
+  save();
+
+  busy = true;
+  render();
+
+  try {
+    const characterId = realityParticipants[0] || "neji";
+
+    const messages = history.map(m => ({
+      role: m.role === "user" ? "user" : "assistant",
+      content: m.sender ? `${m.sender}: ${m.content}` : m.content
+    }));
+
+    const r = await fetch("/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        characterId,
+        history: messages,
+        mode: "reality",
+        participants: realityParticipants,
+        location: realityLocation
+      })
+    });
+
+    const data = await r.json();
+
+    if (!r.ok) {
+      throw new Error(data.error || "Ошибка сервера");
+    }
+
+    history.push({
+      role: "assistant",
+      sender: characters.find(c => c.id === characterId)?.name || "События",
+      content: data.reply,
+      time: timeNow()
+    });
+
+    save();
+
+  } catch (e) {
+    history.push({
+      role: "assistant",
+      sender: "Система",
+      content: "Не удалось продолжить сцену: " + e.message,
+      time: timeNow()
+    });
+
+    save();
+
+  } finally {
+    busy = false;
+    render();
+  }
+}
 async function requestGroupReply(){
   const group=groups.find(g=>g.id===activeGroup);
   if(!group)return;
@@ -426,6 +501,35 @@ async function spontaneousGroupMessage(){
   }
 }                                                                                                                                                                                                                                                                                                              
 screen.addEventListener("click",e=>{
+    const editRealityBtn = e.target.closest("[data-edit-reality]");
+
+  if (editRealityBtn) {
+    if (busy) return;
+
+    const index = Number(editRealityBtn.dataset.editReality);
+    const history = store[realitySceneId] || [];
+    const msg = history[index];
+
+    if (!msg || msg.role !== "user") return;
+
+    editingRealityIndex = index;
+
+    const input = document.querySelector("#realityMessage");
+
+    if (input) {
+      input.value = msg.content;
+      input.focus();
+      input.placeholder = "Исправь своё сообщение...";
+    }
+
+    const sendButton = document.querySelector("#realityForm .reality-send");
+
+    if (sendButton) {
+      sendButton.textContent = "✓";
+    }
+
+    return;
+  }
   const goBtn=e.target.closest("[data-go]");
   if(goBtn){
     activeGroup=null;
@@ -469,10 +573,15 @@ screen.addEventListener("submit", e => {
   }
 
   if (e.target.id === "realityForm") {
-    e.preventDefault();
-    const input = document.querySelector("#realityMessage");
+  e.preventDefault();
+  const input = document.querySelector("#realityMessage");
+
+  if (editingRealityIndex !== null) {
+    editRealityMessage(input.value);
+  } else {
     sendRealityMessage(input.value);
   }
+}
 });
 screen.addEventListener("input",e=>{if(e.target.id==="notes")localStorage.setItem("pautinaNotes",e.target.value)});
 document.querySelectorAll(".dock button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.app)));
