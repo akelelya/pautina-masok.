@@ -281,3 +281,19 @@ body.in-reality .reality-screen {
   font-size: 10px;
   margin-top: 9px;
 }
+.reality-edit {
+  display: block;
+  margin-top: 9px;
+  padding: 5px 11px;
+  border: 1px solid #44404c;
+  border-radius: 6px;
+  background: transparent;
+  color: #aaa1b8;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.reality-edit:hover {
+  background: #24212b;
+  color: #fff;
+}
