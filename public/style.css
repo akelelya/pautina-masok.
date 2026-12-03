@@ -45,3 +45,239 @@ body.in-reality .reality-screen {
   display: flex;
   flex-direction: column;
 }
+/* REALITY — оформление интерфейса */
+
+body.in-reality .reality-screen {
+  height: 100%;
+  min-height: 100dvh;
+  background: #111116;
+  color: #f1e9ed;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.reality-top {
+  min-height: 62px;
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #302831;
+  background: #17151b;
+}
+
+.reality-exit {
+  background: #29212a;
+  border: 1px solid #493541;
+  border-radius: 12px;
+  padding: 9px 13px;
+  color: #e6b6c4;
+  font-size: 13px;
+}
+
+.reality-indicator {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #c28b9e;
+  font-weight: 700;
+}
+
+.reality-indicator span {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #a94e63;
+  margin-right: 7px;
+}
+
+.reality-scene {
+  padding: 20px;
+  background: linear-gradient(120deg, #29202b, #1a171f 65%, #21171e);
+  border-bottom: 1px solid #382d37;
+}
+
+.reality-location {
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: .3px;
+  margin-bottom: 16px;
+}
+
+.reality-scene-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.reality-date {
+  color: #a99ba5;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.reality-presence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.reality-person {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #302630;
+  border: 1px solid #4a3543;
+  border-radius: 20px;
+  padding: 6px 11px 6px 7px;
+}
+
+.reality-person span {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #704456;
+  color: #fff0f4;
+  font-size: 11px;
+}
+
+.reality-person small {
+  color: #e7d8df;
+  font-size: 11px;
+}
+
+.reality-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 17px 0;
+}
+
+.reality-scene-label {
+  color: #b98598;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid #302831;
+}
+
+.reality-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 15px 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  scrollbar-width: thin;
+  scrollbar-color: #51404a transparent;
+}
+
+.reality-entry {
+  padding: 0 0 15px;
+  border-bottom: 1px solid #29242c;
+}
+
+.reality-speaker {
+  color: #d59bad;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 7px;
+  text-transform: uppercase;
+}
+
+.reality-text {
+  color: #e6dfe4;
+  font-size: 14px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.reality-empty {
+  margin: auto;
+  text-align: center;
+  color: #a99ba5;
+  padding: 30px 10px;
+}
+
+.reality-empty-symbol {
+  color: #a65c76;
+  font-size: 25px;
+}
+
+.reality-empty p {
+  color: #e4d4dc;
+  margin-bottom: 5px;
+}
+
+.reality-empty small {
+  font-size: 12px;
+}
+
+.reality-input-area {
+  flex-shrink: 0;
+  padding: 13px 0 calc(14px + env(safe-area-inset-bottom));
+  border-top: 1px solid #382d37;
+  background: #17151b;
+}
+
+.reality-input-label {
+  color: #bd899b;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin-bottom: 9px;
+}
+
+.reality-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+}
+
+.reality-composer textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  max-height: 120px;
+  resize: vertical;
+  padding: 13px;
+  border: 1px solid #443542;
+  border-radius: 15px;
+  background: #242029;
+  color: #f1e9ed;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.reality-composer textarea:focus {
+  border-color: #a65c76;
+}
+
+.reality-composer textarea::placeholder {
+  color: #887d87;
+}
+
+.reality-send {
+  width: 47px;
+  height: 47px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: #87445b;
+  color: white;
+  font-size: 19px;
+}
+
+.reality-hint {
+  color: #807680;
+  font-size: 10px;
+  margin-top: 9px;
+}
