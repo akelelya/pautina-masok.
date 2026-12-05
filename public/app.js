@@ -384,6 +384,7 @@ async function editRealityMessage(text) {
         history: messages,
         mode: "reality",
         participants: realityParticipants,
+        availableCharacters: characters.map(c => c.id),
         location: realityLocation
       })
     });
