@@ -270,8 +270,9 @@ app.post("/api/chat", async (req, res) => {
   )
 ];
 
-const worldCast = worldCharacters
-  .map(id => characters[id])
+const worldInstructions = worldCharacters
+  .map(id => characterInstructions[id] || "")
+  .filter(Boolean)
   .join("\n");
 
     let instructions = "";
