@@ -264,6 +264,16 @@ app.post("/api/chat", async (req, res) => {
       .filter(Boolean)
       .join("\n");
 
+    const worldCharacters = [
+  ...new Set(
+    availableCharacters.filter(id => characters[id])
+  )
+];
+
+const worldCast = worldCharacters
+  .map(id => characters[id])
+  .join("\n");
+
     let instructions = "";
 
     if (mode === "reality") {
