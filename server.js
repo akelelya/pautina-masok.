@@ -221,13 +221,14 @@ app.post("/api/chat", async (req, res) => {
     }
 
     const {
-      characterId,
-      history = [],
-      groupChat = false,
-      mode = "phone",
-      participants = [],
-      location = null
-    } = req.body;
+  characterId,
+  history = [],
+  groupChat = false,
+  mode = "phone",
+  participants = [],
+  location = null,
+  availableCharacters = []
+} = req.body;
 
     const character = characters[characterId] || "Персонаж";
 
