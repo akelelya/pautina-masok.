@@ -1274,21 +1274,25 @@ app.post("/api/chat", async (req, res) => {
       .join("\n");
 
     const specialInstructions = presentCharacters
-      .map(id => characterInstructions[id] || "")
-      .filter(Boolean)
-      .join("\n");
+  .map(id => characterInstructions[id] || "")
+  .filter(Boolean)
+  .join("\n");
 
-    const worldCharacters = [
+const worldCharacters = [
   ...new Set(
     availableCharacters.filter(id => characters[id])
   )
 ];
 
+const worldCast = worldCharacters
+  .map(id => characters[id])
+  .join("\n");
+
 const worldInstructions = worldCharacters
   .map(id => characterInstructions[id] || "")
   .filter(Boolean)
   .join("\n");
-
+    
     let instructions = "";
 
     if (mode === "reality") {
